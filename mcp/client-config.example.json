@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "onlytools": {
+      "command": "E:\\OnlyTools\\mcp_runtime\\Scripts\\python.exe",
+      "args": [
+        "E:\\OnlyTools\\mcp\\server.py"
+      ]
+    }
+  }
+}

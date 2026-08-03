@@ -1,0 +1,7 @@
+{
+  "schema_version": 2,
+  "mode": "read_only",
+  "description": "新增工具默认不向 MCP 暴露，请由使用者自行审核并加入白名单。",
+  "approved_tools": []
+}
+

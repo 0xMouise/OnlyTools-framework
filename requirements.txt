@@ -1,0 +1,6 @@
+PyQt6
+keyboard
+psutil
+pyte
+pywinpty
+mcp==2.0.0

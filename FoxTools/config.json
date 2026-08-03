@@ -1,0 +1,7 @@
+{
+  "onefox_root": "",
+  "hotkey": "Alt+Space",
+  "max_results": 10,
+  "theme": "system",
+  "terminal": "powershell"
+}

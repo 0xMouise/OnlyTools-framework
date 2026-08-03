@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "mode": "controlled_execution",
+  "approved_tools": [],
+  "hard_limits": {
+    "single_target_only": true,
+    "timeout_seconds_max": 180,
+    "rate_limit_max": 20,
+    "captured_output_bytes_max": 98304,
+    "process_output_bytes_max": 5242880
+  }
+}
+

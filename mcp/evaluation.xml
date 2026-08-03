@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evaluation>
+  <qa_pair>
+    <question>OnlyTools MCP 当前白名单一共有多少个工具？</question>
+    <answer>26</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>使用 profile=passive_recon 筛选时会返回多少个工具？</question>
+    <answer>3</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>使用 profile=active_recon 筛选时会返回多少个工具？</question>
+    <answer>14</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>使用 profile=vulnerability_detection 筛选时会返回多少个工具？</question>
+    <answer>8</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>唯一属于 local_utility 分层的工具名称是什么？</question>
+    <answer>杂项加密解密小工具(MD5版)</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>白名单中“信息收集工具”分类有多少项？</question>
+    <answer>12</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>搜索 Nuclei 时返回记录的 documentation_level 是什么？</question>
+    <answer>metadata_only</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>搜索 Mimikatz 会返回多少条 MCP 工具记录？</question>
+    <answer>0</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>OnlyTools MCP 当前有多少个注册工具可通过参数数组执行？</question>
+    <answer>26</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>注册工具参数中用哪个占位符表示本次任务审计目录？</question>
+    <answer>{run_dir}</answer>
+  </qa_pair>
+</evaluation>

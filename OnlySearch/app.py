@@ -34,6 +34,7 @@ from foxtools.ui import (
 )
 from foxtools.user_data import UserData
 from foxtools.watcher import CatalogWatcher
+from core.search_action_bridge import SearchActionBridge
 
 
 class OnlySearchApp:
@@ -71,6 +72,10 @@ class OnlySearchApp:
 
         self.launcher = ToolLauncher(self.onefox_root, self.config.terminal)
         self.window = SearchWindow(self.catalog, self.launcher, self.config, self.user_data)
+        self.action_bridge = SearchActionBridge(
+            self.onefox_root / "config" / "onlysearch-action.json"
+        )
+        self.window.main_action_requested.connect(self.action_bridge.submit)
         self.window.settings_requested.connect(self.open_settings)
         self.window.command_requested.connect(self.execute_command)
         self.window.process_issue.connect(self._show_process_issue)
@@ -174,7 +179,7 @@ class OnlySearchApp:
         for candidate in candidates:
             if (candidate / "config" / "tools.json").exists():
                 return candidate.resolve()
-        raise FileNotFoundError("无法定位 OnlyTools：OnlySearch 应放在 OnlyTools\\FoxTools 内")
+        raise FileNotFoundError("无法定位 OnlyTools：OnlySearch 应放在 OnlyTools\\OnlySearch 内")
 
     def _tray_activated(self, reason):
         if reason == QSystemTrayIcon.ActivationReason.Trigger:

@@ -20,9 +20,10 @@ OnlyTools 是面向 Windows 的智能安全工具管理与快速启动平台。
 
 - 主程序：双击 `启动OnlyTools.vbs`
 - 主程序调试：双击 `启动OnlyTools-调试.bat`
-- 快捷搜索：双击 `FoxTools\启动OnlySearch.vbs`
-- 快捷搜索调试：双击 `FoxTools\启动OnlySearch-调试.bat`
-- 同时启动：双击 `FoxTools\启动OnlyTools+OnlySearch.vbs`
+- 快捷搜索：双击 `OnlySearch\启动OnlySearch.vbs`
+- 快捷搜索调试：双击 `OnlySearch\启动OnlySearch-调试.bat`
+- 同时启动：双击根目录的 `启动OnlyTools.vbs`
+- 开机静默驻留托盘：双击 `启用OnlyTools开机自启动.vbs`
 
 ## 开机自启动
 

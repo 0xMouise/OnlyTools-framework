@@ -1,6 +1,6 @@
-# FoxTools
+# OnlySearch
 
-FoxTools 是 OneFox 的键盘优先快速启动器。它直接读取 OneFox 的 `config/tools.json`，通过全局快捷键弹出搜索框并启动已有工具。
+OnlySearch 是 OnlyTools 的键盘优先快速搜索组件。它直接读取 OnlyTools 的 `config/tools.json`，通过全局快捷键弹出搜索框并启动已有工具。
 
 详细文档：[别名与参数模板使用说明](使用说明-别名与参数模板.md)
 
@@ -8,26 +8,26 @@ FoxTools 是 OneFox 的键盘优先快速启动器。它直接读取 OneFox 的 
 
 ## 使用
 
-1. 双击 `启动FoxTools.vbs`。
+1. 双击 `启动OnlySearch.vbs`。
 2. 默认按 `Alt + Space` 呼出搜索框。
 3. 输入工具名称、分类、标签或路径。
 4. 使用方向键选择，按 Enter 启动，按 Esc 隐藏。
-5. 在系统托盘中右键 FoxTools 图标可修改快捷键、OneFox 路径或重新加载索引。
+5. 工具结果支持与 OnlyTools 主界面一致的右键菜单。
 
-FoxTools 放在 `OneFox\FoxTools` 中，会根据自身位置自动找到 OneFox，不依赖盘符。整个 OneFox
+OnlySearch 放在 `OnlyTools\OnlySearch` 中，会根据自身位置自动找到 OnlyTools，不依赖盘符。整个 OnlyTools
 文件夹移动到其他磁盘或电脑后仍可直接运行。
 
 托盘菜单的“主题”中可以选择跟随系统、黑夜或白天模式。
 
-FoxTools 会实时监控 `config\tools.json`。通过 OneFox 新增、删除或修改工具后，搜索索引会在短暂防抖后自动同步，无需重启或手动刷新。
+OnlySearch 会实时监控 `config\tools.json`。通过 OnlyTools 新增、删除或修改工具后，搜索索引会在短暂防抖后自动同步，无需重启或手动刷新。
 
 ## 高效操作
 
 - 支持中文、拼音全拼和拼音首字母搜索，例如 `bingxie`、`bx`。
 - 可在 `data\aliases.json` 中为工具维护中文用途别名。
-- FoxTools 会根据启动次数与最近使用时间优化搜索排序。
+- OnlySearch 会根据启动次数与最近使用时间优化搜索排序。
 - `Enter` 普通启动，`Ctrl + Enter` 以管理员权限启动。
-- 工具名称后直接输入本次参数，例如 `fscan -h 10.0.0.0/24`。临时参数会覆盖本次默认参数，但不会修改 OneFox 配置。
+- 工具名称后直接输入本次参数，例如 `fscan -h 10.0.0.0/24`。临时参数会覆盖本次默认参数，但不会修改 OnlyTools 配置。
 - 位置参数可以使用分隔符，例如 `tool :: target.txt`。
 - 在结果上按 `Ctrl+D` 可以收藏或取消收藏。
 - 输入 `>` 可以浏览命令；`>recent` 查看最近启动，`>favorites` 查看收藏。
@@ -52,4 +52,4 @@ FoxTools 会实时监控 `config\tools.json`。通过 OneFox 新增、删除或�
 
 ## 调试
 
-双击 `启动FoxTools-调试.bat` 可显示错误信息。
+双击 `启动OnlySearch-调试.bat` 可显示错误信息。

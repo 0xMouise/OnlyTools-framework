@@ -12,6 +12,7 @@ import config
 from config import SETTINGS 
 from utils import is_tool_favorited ,add_favorite_tool ,remove_favorite_tool 
 from core .tool_launcher import ToolLauncher
+from core .tool_context_actions import TOOL_CONTEXT_ACTIONS ,run_location_action
 
 logger =logging .getLogger (__name__ )
 
@@ -1155,31 +1156,30 @@ class ModernToolGrid (QListView ):
             menu =QMenu (self )
 
         menu .setCursor (Qt .CursorShape .PointingHandCursor )
-        act_run =menu .addAction ("运行")
-        act_detail =menu .addAction ("查看详情")
-        menu .addSeparator ()
-        act_edit =menu .addAction ("编辑")
-        act_del =menu .addAction ("删除")
-        menu .addSeparator ()
-        act_folder =menu .addAction ("打开程序文件夹")
-        act_cmd =menu .addAction ("在此处打开CMD")
-        act_ps =menu .addAction ("在此处打开PowerShell")
+        actions ={}
+        for item in TOOL_CONTEXT_ACTIONS :
+            if item is None :
+                menu .addSeparator ()
+            else :
+                key ,label =item
+                actions [key ]=menu .addAction (label )
 
 
         pos =self .mapToGlobal (event .pos ())
 
         def _on_triggered (action ):
             try :
-                if action ==act_run :
+                key =next ((name for name ,candidate in actions .items ()if candidate ==action ),None )
+                if key =="run":
                     self .tool_run .emit (tool )
-                elif action ==act_detail :
+                elif key =="detail":
                     self .tool_selected .emit (tool )
-                elif action ==act_edit :
+                elif key =="edit":
                     self .tool_edit .emit (tool )
-                elif action ==act_del :
+                elif key =="delete":
                     self .tool_delete .emit (tool )
-                elif action in (act_folder ,act_cmd ,act_ps ):
-                    self ._handle_context_action (action ,tool ,act_folder ,act_cmd ,act_ps )
+                elif key in {"folder","cmd","powershell"}:
+                    self ._handle_context_action (key ,tool )
             finally :
                 try :
                     menu .deleteLater ()
@@ -1225,29 +1225,8 @@ class ModernToolGrid (QListView ):
             pass 
         menu .popup (pos )
 
-    def _handle_context_action (self ,action ,tool ,act_folder ,act_cmd ,act_ps ):
-        from utils import SETTINGS 
-        from core .env_manager import EnvManager 
-
-        path =tool .get ("path","")
-        abs_path =str (ToolLauncher (config .ROOT_DIR ).resolve_path (path ))
-
-        folder_path =""
-        if os .path .isfile (abs_path ):
-            folder_path =os .path .dirname (abs_path )
-        elif os .path .isdir (abs_path ):
-            folder_path =abs_path 
-
-        if not folder_path or not os .path .exists (folder_path ):
-            return 
-
-        if action ==act_folder :
-            if sys .platform .startswith ("win"):
-                subprocess .Popen (["explorer",folder_path ])
-        elif action ==act_cmd :
-            EnvManager ().open_cmd (cwd =folder_path ,env_type ="cli_default")
-        elif action ==act_ps :
-            EnvManager ().open_powershell (cwd =folder_path ,env_type ="cli_default")
+    def _handle_context_action (self ,action ,tool ):
+        run_location_action (action ,tool ,ToolLauncher (config .ROOT_DIR ))
 
 
 class LiquidGlassMenu (QMenu ):

@@ -24,9 +24,9 @@ from services.tool_health import ToolHealthChecker
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FOXTOOLS_ROOT = ROOT / "FoxTools"
-if str(FOXTOOLS_ROOT) not in sys.path:
-    sys.path.insert(0, str(FOXTOOLS_ROOT))
+ONLYSEARCH_ROOT = ROOT / "OnlySearch"
+if str(ONLYSEARCH_ROOT) not in sys.path:
+    sys.path.insert(0, str(ONLYSEARCH_ROOT))
 
 from foxtools.user_data import UserData
 

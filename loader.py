@@ -6,6 +6,7 @@ import random
 import threading 
 import subprocess 
 import ctypes 
+from pathlib import Path
 from PyQt6 .QtWidgets import QApplication ,QWidget 
 from PyQt6 .QtCore import Qt ,QTimer ,QPointF ,QRectF 
 from PyQt6 .QtGui import (
@@ -20,6 +21,8 @@ except ImportError :
     load_tools =lambda :[]
 
 PRELOADED_DATA ={}
+
+from core.startup_mode import START_IN_TRAY_FLAG, resolve_onlysearch_root, starts_in_tray
 
 def preload_main_py ():
     try :
@@ -150,7 +153,7 @@ class FluidLoader (QWidget ):
         self .preload_thread .start ()
 
         base_dir =os .path .dirname (os .path .abspath (__file__ ))
-        self .logo_pixmap =QPixmap (os .path .join (base_dir ,"FoxTools","assets","foxtools.png"))
+        self .logo_pixmap =QPixmap (str (resolve_onlysearch_root (Path (base_dir ))/"assets"/"foxtools.png"))
         if self .logo_pixmap .isNull ():
             self .logo_pixmap =None 
 
@@ -335,8 +338,11 @@ class FluidLoader (QWidget ):
             py_exe =sys .executable 
 
 
+        args =[py_exe ,os .path .join (current_dir ,"main.py")]
+        if starts_in_tray (sys .argv ):
+            args .append (START_IN_TRAY_FLAG )
         subprocess .Popen (
-        [py_exe ,os .path .join (current_dir ,"main.py")],
+        args,
         cwd =current_dir ,
         )
 
@@ -348,6 +354,18 @@ class FluidLoader (QWidget ):
         os ._exit (0 )
 
 if __name__ =="__main__":
+    if starts_in_tray (sys .argv ):
+        current_dir =os .path .dirname (os .path .abspath (__file__ ))
+        try :
+            from core .env_manager import EnvManager
+            py_exe =EnvManager ().get_python_path ()
+        except Exception :
+            py_exe =sys .executable
+        subprocess .Popen (
+            [py_exe ,os .path .join (current_dir ,"main.py"),START_IN_TRAY_FLAG],
+            cwd =current_dir,
+        )
+        raise SystemExit (0)
     app =QApplication (sys .argv )
     loader =FluidLoader ()
     sys .exit (app .exec ())

@@ -458,7 +458,7 @@ class TitleBar (QWidget ):
         self .brand_mark .setAlignment (Qt .AlignmentFlag .AlignCenter )
         avatar =QPixmap (
         os .path .join (os .path .dirname (os .path .abspath (__file__ )),
-        "FoxTools","assets","foxtools.png")
+        "OnlySearch","assets","foxtools.png")
         )
         if not avatar .isNull ():
             self .brand_mark .setPixmap (

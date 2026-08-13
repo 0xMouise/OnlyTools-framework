@@ -40,6 +40,8 @@ from core .catalog_operations import remove_category ,rename_category
 from core .catalog_repository import CatalogLockError ,CatalogRepository ,StaleCatalogError
 from core .workspace import build_workspace
 from core .command_palette import filter_tools ,match_commands ,parse_query
+from core .search_action_bridge import SearchActionBridge
+from core .startup_mode import resolve_onlysearch_root ,starts_in_tray
 from services.tool_health import ToolHealthChecker
 from views.terminal_tab_widget import TerminalTabWidget
 
@@ -236,6 +238,7 @@ class MainWindow (QMainWindow ):
 
         self ._perf_proc =None 
         self ._session_marker =ROOT_DIR / ".onlytools-session"
+        self ._search_action_bridge =SearchActionBridge (ROOT_DIR /"config"/"onlysearch-action.json")
         try :
             self ._session_marker .write_text (str (os .getpid ()),encoding ="utf-8")
         except OSError :
@@ -301,6 +304,24 @@ class MainWindow (QMainWindow ):
 
         QTimer .singleShot (100 ,self .refresh_grid_layout )
         QTimer .singleShot (900 ,self .ensure_onlysearch_running )
+        self ._search_action_timer =QTimer (self )
+        self ._search_action_timer .setInterval (250 )
+        self ._search_action_timer .timeout .connect (self ._take_search_action )
+        self ._search_action_timer .start ()
+
+    def _take_search_action (self ):
+        request =self ._search_action_bridge .take ()
+        if not request :
+            return
+        tool =self ._catalog_tool (request ["tool"])
+        action =request ["action"]
+        self .show_and_focus ()
+        if action =="detail":
+            self .show_tool_detail (tool )
+        elif action =="edit":
+            self .edit_tool (tool )
+        elif action =="delete":
+            self .delete_tool (tool )
 
     def _unique_ordered (self ,seq ):
         seen =set ()
@@ -387,7 +408,7 @@ class MainWindow (QMainWindow ):
 
     def init_ui (self ):
         self .setWindowTitle ("OnlyTools")
-        self .setWindowIcon (QIcon (str (ROOT_DIR /"FoxTools"/"assets"/"foxtools.png")))
+        self .setWindowIcon (QIcon (str (resolve_onlysearch_root (ROOT_DIR )/"assets"/"foxtools.png")))
         self .setWindowFlag (Qt .WindowType .FramelessWindowHint )
         self .resize (1400 ,800 )
 
@@ -1684,7 +1705,7 @@ class MainWindow (QMainWindow ):
 
     def init_tray (self ):
         self .tray_icon =QSystemTrayIcon (self )
-        self .tray_icon .setIcon (QIcon (str (ROOT_DIR /"FoxTools"/"assets"/"foxtools.png")))
+        self .tray_icon .setIcon (QIcon (str (resolve_onlysearch_root (ROOT_DIR )/"assets"/"foxtools.png")))
         m =QMenu ()
 
         try :
@@ -1738,12 +1759,13 @@ class MainWindow (QMainWindow ):
         self .tray_icon .hide ()
 
     def ensure_onlysearch_running (self ):
-        script =ROOT_DIR / "FoxTools" / "启动OnlySearch.vbs"
+        search_root =resolve_onlysearch_root (ROOT_DIR )
+        script =search_root / "启动OnlySearch.vbs"
         if not script .exists ():
             return
         try :
             subprocess .Popen (["wscript.exe",str (script )],
-            cwd =str (ROOT_DIR / "FoxTools"),
+            cwd =str (search_root ),
             creationflags =getattr (subprocess ,"CREATE_NO_WINDOW",0))
         except OSError as exc :
             logger .warning (f"启动快捷搜索失败: {exc}")
@@ -1898,7 +1920,11 @@ def main ():
     install_log_hooks ()
     app =QApplication (sys .argv )
     w =MainWindow ()
-    w .show ()
+    if starts_in_tray (sys .argv ):
+        w .hide ()
+        w .tray_icon .show ()
+    else :
+        w .show ()
     sys .exit (app .exec ())
 
 if __name__ =="__main__":

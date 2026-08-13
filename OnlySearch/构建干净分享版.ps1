@@ -5,12 +5,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 $source = $PSScriptRoot
-$releaseName = "FoxTools-v$Version"
+$releaseName = "OnlySearch-v$Version"
 $archiveName = "$releaseName-share.zip"
 $archivePath = Join-Path $OutputDirectory $archiveName
-$tempBase = Join-Path ([System.IO.Path]::GetTempPath()) ("FoxTools-release-" + [guid]::NewGuid().ToString("N"))
+$tempBase = Join-Path ([System.IO.Path]::GetTempPath()) ("OnlySearch-release-" + [guid]::NewGuid().ToString("N"))
 $releaseRoot = Join-Path $tempBase $releaseName
-$destination = Join-Path $releaseRoot "FoxTools"
+$destination = Join-Path $releaseRoot "OnlySearch"
 
 try {
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
@@ -25,9 +25,9 @@ try {
         "README.md",
         "使用说明-别名与参数模板.md",
         "分享版-安装与注意事项.md",
-        "启动FoxTools.vbs",
-        "启动FoxTools-调试.bat",
-        "启动OneFox+FoxTools.vbs",
+        "启动OnlySearch.vbs",
+        "启动OnlySearch-调试.bat",
+        "启动OnlyTools+OnlySearch.vbs",
         "安装开机启动.ps1",
         "移除开机启动.ps1"
     )) {
@@ -87,4 +87,3 @@ finally {
         Remove-Item -LiteralPath $tempBase -Recurse -Force
     }
 }
-

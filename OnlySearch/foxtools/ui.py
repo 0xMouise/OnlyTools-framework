@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
+    QMenu,
     QPushButton,
     QComboBox,
     QSpinBox,
@@ -34,6 +35,7 @@ from .catalog import Catalog, Tool
 from .config import AppConfig
 from .launcher import ToolLauncher
 from .user_data import UserData
+from core.tool_context_actions import TOOL_CONTEXT_ACTIONS, run_location_action
 
 
 class SearchWindow(QWidget):
@@ -41,6 +43,7 @@ class SearchWindow(QWidget):
     command_requested = pyqtSignal(str)
     process_issue = pyqtSignal(str, int)
     user_config_changed = pyqtSignal()
+    main_action_requested = pyqtSignal(str, object)
 
     def __init__(
         self,
@@ -105,9 +108,43 @@ class SearchWindow(QWidget):
         self.result_delegate = HighlightDelegate(self.list)
         self.list.setItemDelegate(self.result_delegate)
         self.list.itemActivated.connect(lambda _: self.launch_selected())
+        self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.list.customContextMenuRequested.connect(self.show_tool_context_menu)
         self.list.installEventFilter(self)
         self.list.hide()
         layout.addWidget(self.list)
+
+    def show_tool_context_menu(self, pos: QPoint) -> None:
+        item = self.list.itemAt(pos)
+        if item is None:
+            return
+        data = item.data(Qt.ItemDataRole.UserRole)
+        if not isinstance(data, dict) or data.get("kind") != "tool":
+            return
+        tool = self.catalog.by_key(str(data.get("key", "")))
+        if tool is None:
+            return
+        self.list.setCurrentItem(item)
+        menu = QMenu(self)
+        actions = {}
+        for entry in TOOL_CONTEXT_ACTIONS:
+            if entry is None:
+                menu.addSeparator()
+            else:
+                key, label = entry
+                actions[menu.addAction(label)] = key
+        selected = menu.exec(self.list.viewport().mapToGlobal(pos))
+        action = actions.get(selected)
+        self._dispatch_tool_context_action(action, tool)
+
+    def _dispatch_tool_context_action(self, action: str | None, tool: Tool) -> None:
+        if action == "run":
+            self._launch_tool(tool, None, False)
+        elif action in {"detail", "edit", "delete"}:
+            self.main_action_requested.emit(action, dict(tool.raw))
+            self.hide()
+        elif action in {"folder", "cmd", "powershell"}:
+            run_location_action(action, tool.raw, self.launcher)
 
     def apply_theme(self, theme: str) -> None:
         resolved = resolve_theme(theme)
